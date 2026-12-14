@@ -84,6 +84,9 @@ attestation of the recorded run is in the next section):
 
 To read an attestation back from devnet:
 `cargo run --release -p locus-demo -- show-attestation --pda <RetrievalAttestation account>`.
+It also needs `LOCUS_PROGRAM_ID` and `LOCUS_KEYPAIR` (a path to a keypair file, used only to
+build the client) from `.env`, and it takes `--pda` only: a transaction signature is not
+accepted.
 
 To keep the committed root current while the memory changes, run the relayer. It reads
 `/state-root` from the ARMS service every 30 seconds and commits the root when it changes:
@@ -93,7 +96,13 @@ To keep the committed root current while the memory changes, run the relayer. It
 
 The program was deployed to devnet as
 [`C6AJ43ZpzPLtmcwDS1FQP7cQXtWHNwsLty5ijdLTxzmK`](https://solscan.io/account/C6AJ43ZpzPLtmcwDS1FQP7cQXtWHNwsLty5ijdLTxzmK?cluster=devnet).
-The transactions of the recorded run (links open Solscan):
+The transactions of the recorded run (links open Solscan).
+
+**Checked on 14 December 2026**, read-only, with `solana account`, `solana program show` and
+`solana confirm -v` against `https://api.devnet.solana.com`: the program, all four
+transactions and both accounts exist and match this section. The program is an executable
+upgradeable program whose upgrade authority is the owner account below (still the case on
+that date). Devnet is a test network that may be reset, so a later check can find them gone.
 
 | Step | Transaction or account |
 |---|---|
@@ -115,8 +124,13 @@ What that attestation records:
 | `requester` | `3fcFs6zAi3E6FBADfr52pAfi7o4QgCHeKegQSRPhvwj8`, the owner |
 | `nonce` | `16070694091605954182` |
 
-The hashes and the nonce are the instruction data of the `attest_retrieval` transaction as
-the Solana Explorer shows it in the pitch video (at 2:22). In this run the requester was
+The hashes and the nonce are the instruction data of the `attest_retrieval` transaction, and
+the same values are stored in the `RetrievalAttestation` account (read from devnet on 14
+December 2026; the pitch video shows them at 2:22). The `memory_root` is
+`bd8e1419cf6699efd55d6a573f9c6a2f942a51c3c593f22e19fddf5caf8f5f16`, the root sent by the
+`commit_memory` transaction above. The `AgentMemory` account has moved on since: it is now at
+version 2, after a second `commit_memory` on 12 May 2026 at 00:45:21 UTC, with `read_count` 1
+and `read_fee_lamports` 1000. In this run the requester was
 the owner's own wallet, so the read fee went from the owner to the owner.
 
 <p align="center">

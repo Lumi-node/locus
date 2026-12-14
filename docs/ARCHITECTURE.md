@@ -29,9 +29,9 @@ Layer 1 — ARMS (external)
 ## Trust model
 
 - The agent owner is the only party that can `commit_memory` or `update_read_fee`. Anyone can `attest_retrieval` — they pay the fee.
-- An attestation does *not* prove that the off-chain retrieval was correct. It proves: at devnet time T, requester R paid fee F for query hash Q and was returned result hash H against memory root M v. V.
-- Replacing the SHA-256 `result_hash` with a SNARK over the actual k-NN computation closes the trust gap. That's roadmap.
+- An attestation does *not* prove that the off-chain retrieval was correct. It records that, at time T, requester R paid fee F and stored query hash Q and result hash H while memory root M at version V was current. The program does not check Q or H.
+- Replacing the SHA-256 `result_hash` with a SNARK over the actual k-NN computation would close the gap. That is not started.
 
 ## Merkle root over ARMS state
 
-The relayer computes a sorted binary Merkle tree over `SHA256(id || 0x00 || coord_le_bytes)` leaves and posts the root via `commit_memory`. For the demo this is recomputed end-to-end on each tick; production would use an incremental construction.
+`arms-service` (`GET /state-root`) computes a sorted binary Merkle tree over `SHA256(id || 0x00 || coord_le_bytes)` leaves; an odd node is paired with itself. The relayer reads that root and posts it via `commit_memory` when it changes. The tree is rebuilt from scratch on every request; there is no incremental construction.

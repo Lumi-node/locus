@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  rust:
+    name: Rust workspace builds and tests
+    runs-on: ubuntu-24.04
+    steps:
+      # Cargo.toml has a path dependency on ../research_repos/arms (the public ARMS repository).
+      - name: Check out Locus
+        uses: actions/checkout@v4
+        with:
+          path: locus
+      - name: Check out ARMS beside it
+        uses: actions/checkout@v4
+        with:
+          repository: Lumi-node/ARMS
+          path: research_repos/arms
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspace: locus
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+      - name: cargo check
+        working-directory: locus
+        run: cargo check --workspace --locked
+      - name: cargo test
+        working-directory: locus
+        run: cargo test --workspace --locked
