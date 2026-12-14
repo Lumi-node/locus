@@ -19,6 +19,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Lumi-node/ARMS
+          # arms-core 0.1.2, the version Cargo.lock records. Move this and the lock file together.
+          ref: 46bef24a8113b0ef9ed796fa267d926324328550
           path: research_repos/arms
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
